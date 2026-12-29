@@ -54,7 +54,7 @@ class DamageInfoHelper
         }
 
         sb = sb.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
-        return new AttackData(id, damage, sb.ToString(), string.Empty);
+        return new AttackData(id, damage, sb.ToString());
     }
 }
 

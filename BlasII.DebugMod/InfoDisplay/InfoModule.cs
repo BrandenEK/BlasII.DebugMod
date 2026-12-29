@@ -2,7 +2,6 @@
 using BlasII.ModdingAPI.Assets;
 using BlasII.ModdingAPI.Helpers;
 using Il2CppTGK.Game;
-using Il2CppTGK.Game.Components.Attack;
 using Il2CppTGK.Game.Components.UI;
 using Il2CppTMPro;
 using System;
@@ -134,10 +133,8 @@ internal class InfoModule(InfoDisplaySettings settings)
             if (!string.IsNullOrEmpty(_lastOffense.ID))
                 sb.AppendLine($"ID: {_lastOffense.ID}");
             sb.AppendLine($"Total damage: {_lastOffense.Damage}");
-            if (!string.IsNullOrEmpty(_lastOffense.PhysicalAttacks))
-                sb.AppendLine($"{_lastOffense.PhysicalAttacks}");
-            if (!string.IsNullOrEmpty(_lastOffense.ElementalAttacks))
-                sb.AppendLine($"{_lastOffense.ElementalAttacks}");
+            if (!string.IsNullOrEmpty(_lastOffense.Types))
+                sb.AppendLine($"{_lastOffense.Types}");
         }
 
         if (_settings.ShowDefense && _lastDefense != null)
@@ -148,11 +145,9 @@ internal class InfoModule(InfoDisplaySettings settings)
 
             if (!string.IsNullOrEmpty(_lastDefense.ID))
                 sb.AppendLine($"ID: {_lastDefense.ID}");
-            sb.AppendLine($"Damage: {_lastDefense.Damage}");
-            if (!string.IsNullOrEmpty(_lastDefense.PhysicalAttacks))
-                sb.AppendLine($"Physical: {_lastDefense.PhysicalAttacks}");
-            if (!string.IsNullOrEmpty(_lastDefense.ElementalAttacks))
-                sb.AppendLine($"Elemental: {_lastDefense.ElementalAttacks}");
+            sb.AppendLine($"Total damage: {_lastDefense.Damage}");
+            if (!string.IsNullOrEmpty(_lastDefense.Types))
+                sb.AppendLine(_lastDefense.Types);
         }
 
         try
