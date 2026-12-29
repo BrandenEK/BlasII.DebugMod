@@ -133,11 +133,11 @@ internal class InfoModule(InfoDisplaySettings settings)
 
             if (!string.IsNullOrEmpty(_lastOffense.ID))
                 sb.AppendLine($"ID: {_lastOffense.ID}");
-            sb.AppendLine($"Damage: {_lastOffense.Damage}");
+            sb.AppendLine($"Total damage: {_lastOffense.Damage}");
             if (!string.IsNullOrEmpty(_lastOffense.PhysicalAttacks))
-                sb.AppendLine($"Physical: {_lastOffense.PhysicalAttacks}");
+                sb.AppendLine($"{_lastOffense.PhysicalAttacks}");
             if (!string.IsNullOrEmpty(_lastOffense.ElementalAttacks))
-                sb.AppendLine($"Elemental: {_lastOffense.ElementalAttacks}");
+                sb.AppendLine($"{_lastOffense.ElementalAttacks}");
         }
 
         if (_settings.ShowDefense && _lastDefense != null)

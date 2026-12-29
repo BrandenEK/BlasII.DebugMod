@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using Il2CppTGK.Game.Components;
 using Il2CppTGK.Game.Components.Attack.Data;
+using Il2CppTGK.Game.Components.StatsSystem;
 using System.Text;
 
 namespace BlasII.DebugMod.InfoDisplay;
@@ -8,12 +9,12 @@ namespace BlasII.DebugMod.InfoDisplay;
 [HarmonyPatch(typeof(AttackReceivedBlackboard), nameof(AttackReceivedBlackboard.OnAttackReceived))]
 class AttackReceivedBlackboard_OnAttackReceived_Patch
 {
-    public static void Postfix(AttackInfo attackInfo)
+    public static void Postfix(AttackReceivedBlackboard __instance, AttackInfo attackInfo)
     {
         //ModLog.Info("Received hit from AttackReceivedBlackboard");
-        var physical = new StringBuilder();
-        var elemental = new StringBuilder();
+        var sb = new StringBuilder();
 
+        StatsComponent stats = __instance.attackReceiver?.defense?.stats;
         string id = attackInfo.attackID?.name;
         int damage = attackInfo.accumulatedDamage;
 
@@ -24,22 +25,41 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
             for (int i = 0; i < data.physicalAttackSources.Count; i++)
             {
                 var source = data.physicalAttackSources[i];
-                physical.Append( $"{source.attackType?.name} ({source.baseDamage}) ");
+                int resist = stats.GetResistance(source.attackType);
+
+                sb.Append(source.attackType?.name);
+                sb.Append(": ");
+                sb.Append(source.baseDamage);
+
+                if (resist != 0)
+                    sb.Append($" ({resist}%)");
+
+                sb.AppendLine();
+                //physical.Append( $"{source.attackType?.name} ({source.baseDamage}) ");
             }
         }
-        physical = physical.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
 
         if (data.elementalAttackSources != null)
         {
             for (int i = 0; i < data.elementalAttackSources.Count; i++)
             {
                 var source = data.elementalAttackSources[i];
-                elemental.Append($"{source.attackType?.name} ({source.baseDamage}) ");
+                int resist = stats.GetResistance(source.attackType);
+
+                sb.Append(source.attackType?.name);
+                sb.Append(": ");
+                sb.Append(source.baseDamage);
+
+                if (resist != 0)
+                    sb.Append($" ({resist}%)");
+
+                sb.AppendLine();
             }
         }
-        elemental = elemental.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
 
-        var result = new AttackData(id, damage, physical.ToString(), elemental.ToString());
+        sb = sb.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
+
+        var result = new AttackData(id, damage, sb.ToString(), string.Empty);
         Main.DebugMod.InfoModule.OnOffense(result);
     }
 }
