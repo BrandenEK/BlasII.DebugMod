@@ -134,7 +134,13 @@ internal class InfoModule(InfoDisplaySettings settings)
                 sb.AppendLine($"ID: {_lastOffense.ID}");
             sb.AppendLine($"Total damage: {_lastOffense.Damage}");
             if (!string.IsNullOrEmpty(_lastOffense.Types))
-                sb.AppendLine($"{_lastOffense.Types}");
+                sb.Append($"{_lastOffense.Types}");
+            if ((_lastOffense.Crit & 1) != 0)
+                sb.AppendLine("Physical critical hit!");
+            else if ((_lastOffense.Crit & 2) != 0)
+                sb.AppendLine("Elemental Critical hit!");
+            else if ((_lastOffense.Crit & 3) != 0)
+                sb.AppendLine("Physical & elemental critical hit!");
         }
 
         if (_settings.ShowDefense && _lastDefense != null)
@@ -147,7 +153,13 @@ internal class InfoModule(InfoDisplaySettings settings)
                 sb.AppendLine($"ID: {_lastDefense.ID}");
             sb.AppendLine($"Total damage: {_lastDefense.Damage}");
             if (!string.IsNullOrEmpty(_lastDefense.Types))
-                sb.AppendLine(_lastDefense.Types);
+                sb.Append(_lastDefense.Types);
+            if ((_lastDefense.Crit & 1) != 0)
+                sb.AppendLine("Physical critical hit!");
+            else if ((_lastDefense.Crit & 2) != 0)
+                sb.AppendLine("Elemental Critical hit!");
+            else if ((_lastDefense.Crit & 3) != 0)
+                sb.AppendLine("Physical & elemental critical hit!");
         }
 
         try

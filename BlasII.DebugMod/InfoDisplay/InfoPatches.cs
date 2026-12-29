@@ -14,6 +14,11 @@ class DamageInfoHelper
         var data = attackInfo.attack;
         string id = attackInfo.attackID?.name;
         int damage = attackInfo.accumulatedDamage;
+        int crit = 0;
+        if (attackInfo.physicalCrit)
+            crit |= 1;
+        if (attackInfo.elementalCrit)
+            crit |= 2;
 
         var sb = new StringBuilder();
 
@@ -54,7 +59,7 @@ class DamageInfoHelper
         }
 
         sb = sb.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
-        return new AttackData(id, damage, sb.ToString());
+        return new AttackData(id, damage, sb.ToString(), crit);
     }
 }
 
