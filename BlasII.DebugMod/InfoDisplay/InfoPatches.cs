@@ -1,42 +1,82 @@
-﻿using HarmonyLib;
+﻿using BlasII.ModdingAPI;
+using HarmonyLib;
 using Il2CppTGK.Game.Components;
 using Il2CppTGK.Game.Components.Attack.Data;
+using Il2CppTGK.Game.Components.StatsSystem;
+using System.Text;
 
 namespace BlasII.DebugMod.InfoDisplay;
 
-[HarmonyPatch(typeof(AttackReceivedBlackboard), nameof(AttackReceivedBlackboard.OnAttackReceived))]
-class AttackReceivedBlackboard_OnAttackReceived_Patch
+class DamageInfoHelper
 {
-    public static void Postfix(AttackInfo attackInfo)
+    public static AttackData CreateAttackData(AttackInfo attackInfo, StatsComponent stats)
     {
-        //ModLog.Info("Received hit from AttackReceivedBlackboard");
-
+        var data = attackInfo.attack;
         string id = attackInfo.attackID?.name;
         int damage = attackInfo.accumulatedDamage;
+        int crit = 0;
+        if (attackInfo.physicalCrit)
+            crit |= 1;
+        if (attackInfo.elementalCrit)
+            crit |= 2;
 
-        var data = attackInfo.attack;
+        var sb = new StringBuilder();
 
-        string physical = string.Empty;
         if (data.physicalAttackSources != null)
         {
             for (int i = 0; i < data.physicalAttackSources.Count; i++)
             {
-                physical += $"{data.physicalAttackSources[i].attackType?.name} ";
+                var source = data.physicalAttackSources[i];
+                int resist = stats.GetResistance(source.attackType);
+
+                sb.Append(source.attackType.name);
+                sb.Append(": ");
+                sb.Append(source.baseDamage);
+
+                if (resist != 0)
+                    sb.Append($" ({resist}%)");
+
+                sb.AppendLine();
             }
         }
-        physical = physical.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
 
-        string elemental = string.Empty;
         if (data.elementalAttackSources != null)
         {
             for (int i = 0; i < data.elementalAttackSources.Count; i++)
             {
-                elemental += $"{data.elementalAttackSources[i].attackType?.name} ";
+                var source = data.elementalAttackSources[i];
+                int resist = stats.GetResistance(source.attackType);
+
+                sb.Append(source.attackType.name);
+                sb.Append(": ");
+                sb.Append(source.baseDamage);
+
+                if (resist != 0)
+                    sb.Append($" ({resist}%)");
+
+                sb.AppendLine();
             }
         }
-        elemental = elemental.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
 
-        var result = new AttackData(id, damage, physical, elemental);
+        sb = sb.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
+        return new AttackData(id, damage, sb.ToString(), crit);
+    }
+}
+
+[HarmonyPatch(typeof(AttackReceivedBlackboard), nameof(AttackReceivedBlackboard.OnAttackReceived))]
+class AttackReceivedBlackboard_OnAttackReceived_Patch
+{
+    public static void Postfix(AttackReceivedBlackboard __instance, AttackInfo attackInfo)
+    {
+        StatsComponent stats = __instance.attackReceiver?.defense?.stats;
+
+        if (stats == null)
+        {
+            ModLog.Error("Enemy attack receiver has no stats component");
+            return;
+        }
+
+        var result = DamageInfoHelper.CreateAttackData(attackInfo, stats);
         Main.DebugMod.InfoModule.OnOffense(result);
     }
 }
@@ -44,36 +84,17 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
 [HarmonyPatch(typeof(PlayerDeathEventBroadcaster), nameof(PlayerDeathEventBroadcaster.OnAttackReceived))]
 class PlayerDeathEventBroadcaster_OnAttackReceived_Patch
 {
-    public static void Postfix(AttackInfo attackInfo)
+    public static void Postfix(PlayerDeathEventBroadcaster __instance, AttackInfo attackInfo)
     {
-        //ModLog.Info("Received hit from PlayerDeathEventBroadcaster");
+        StatsComponent stats = __instance.attackReceiver?.defense?.stats;
 
-        string id = attackInfo.attackID?.name;
-        int damage = attackInfo.accumulatedDamage;
-
-        var data = attackInfo.attack;
-
-        string physical = string.Empty;
-        if (data.physicalAttackSources != null)
+        if (stats == null)
         {
-            for (int i = 0; i < data.physicalAttackSources.Count; i++)
-            {
-                physical += $"{data.physicalAttackSources[i].attackType?.name} ";
-            }
+            ModLog.Error("Player attack receiver has no stats component");
+            return;
         }
-        physical = physical.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
 
-        string elemental = string.Empty;
-        if (data.elementalAttackSources != null)
-        {
-            for (int i = 0; i < data.elementalAttackSources.Count; i++)
-            {
-                elemental += $"{data.elementalAttackSources[i].attackType?.name} ";
-            }
-        }
-        elemental = elemental.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
-
-        var result = new AttackData(id, damage, physical, elemental);
+        var result = DamageInfoHelper.CreateAttackData(attackInfo, stats);
         Main.DebugMod.InfoModule.OnDefense(result);
     }
 }

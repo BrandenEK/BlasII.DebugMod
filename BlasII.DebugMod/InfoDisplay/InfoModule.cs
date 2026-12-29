@@ -2,7 +2,6 @@
 using BlasII.ModdingAPI.Assets;
 using BlasII.ModdingAPI.Helpers;
 using Il2CppTGK.Game;
-using Il2CppTGK.Game.Components.Attack;
 using Il2CppTGK.Game.Components.UI;
 using Il2CppTMPro;
 using System;
@@ -133,11 +132,15 @@ internal class InfoModule(InfoDisplaySettings settings)
 
             if (!string.IsNullOrEmpty(_lastOffense.ID))
                 sb.AppendLine($"ID: {_lastOffense.ID}");
-            sb.AppendLine($"Damage: {_lastOffense.Damage}");
-            if (!string.IsNullOrEmpty(_lastOffense.PhysicalAttacks))
-                sb.AppendLine($"Physical: {_lastOffense.PhysicalAttacks}");
-            if (!string.IsNullOrEmpty(_lastOffense.ElementalAttacks))
-                sb.AppendLine($"Elemental: {_lastOffense.ElementalAttacks}");
+            sb.AppendLine($"Total damage: {_lastOffense.Damage}");
+            if (!string.IsNullOrEmpty(_lastOffense.Types))
+                sb.Append($"{_lastOffense.Types}");
+            if ((_lastOffense.Crit & 3) != 0)
+                sb.AppendLine("Physical & elemental critical hit!");
+            else if ((_lastOffense.Crit & 1) != 0)
+                sb.AppendLine("Physical critical hit!");
+            else if ((_lastOffense.Crit & 2) != 0)
+                sb.AppendLine("Elemental Critical hit!");
         }
 
         if (_settings.ShowDefense && _lastDefense != null)
@@ -148,11 +151,15 @@ internal class InfoModule(InfoDisplaySettings settings)
 
             if (!string.IsNullOrEmpty(_lastDefense.ID))
                 sb.AppendLine($"ID: {_lastDefense.ID}");
-            sb.AppendLine($"Damage: {_lastDefense.Damage}");
-            if (!string.IsNullOrEmpty(_lastDefense.PhysicalAttacks))
-                sb.AppendLine($"Physical: {_lastDefense.PhysicalAttacks}");
-            if (!string.IsNullOrEmpty(_lastDefense.ElementalAttacks))
-                sb.AppendLine($"Elemental: {_lastDefense.ElementalAttacks}");
+            sb.AppendLine($"Total damage: {_lastDefense.Damage}");
+            if (!string.IsNullOrEmpty(_lastDefense.Types))
+                sb.Append(_lastDefense.Types);
+            if ((_lastDefense.Crit & 3) != 0)
+                sb.AppendLine("Physical & elemental critical hit!");
+            else if ((_lastDefense.Crit & 1) != 0)
+                sb.AppendLine("Physical critical hit!");
+            else if ((_lastDefense.Crit & 2) != 0)
+                sb.AppendLine("Elemental Critical hit!");
         }
 
         try
