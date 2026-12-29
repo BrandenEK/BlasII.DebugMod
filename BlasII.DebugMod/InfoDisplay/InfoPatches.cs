@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using BlasII.ModdingAPI;
+using HarmonyLib;
 using Il2CppTGK.Game.Components;
 using Il2CppTGK.Game.Components.Attack.Data;
 using Il2CppTGK.Game.Components.StatsSystem;
@@ -11,14 +12,19 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
 {
     public static void Postfix(AttackReceivedBlackboard __instance, AttackInfo attackInfo)
     {
-        //ModLog.Info("Received hit from AttackReceivedBlackboard");
-        var sb = new StringBuilder();
-
         StatsComponent stats = __instance.attackReceiver?.defense?.stats;
+
+        if (stats == null)
+        {
+            ModLog.Error("Attack receiver has no stats component");
+            return;
+        }
+
+        var data = attackInfo.attack;
         string id = attackInfo.attackID?.name;
         int damage = attackInfo.accumulatedDamage;
 
-        var data = attackInfo.attack;
+        var sb = new StringBuilder();
 
         if (data.physicalAttackSources != null)
         {
@@ -27,7 +33,7 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
                 var source = data.physicalAttackSources[i];
                 int resist = stats.GetResistance(source.attackType);
 
-                sb.Append(source.attackType?.name);
+                sb.Append(source.attackType.name);
                 sb.Append(": ");
                 sb.Append(source.baseDamage);
 
@@ -35,7 +41,6 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
                     sb.Append($" ({resist}%)");
 
                 sb.AppendLine();
-                //physical.Append( $"{source.attackType?.name} ({source.baseDamage}) ");
             }
         }
 
