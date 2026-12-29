@@ -21,7 +21,8 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
         {
             for (int i = 0; i < data.physicalAttackSources.Count; i++)
             {
-                physical += $"{data.physicalAttackSources[i].attackType?.name} ";
+                var source = data.physicalAttackSources[i];
+                physical += $"{source.attackType?.name} ({source.baseDamage}) ";
             }
         }
         physical = physical.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
@@ -31,7 +32,8 @@ class AttackReceivedBlackboard_OnAttackReceived_Patch
         {
             for (int i = 0; i < data.elementalAttackSources.Count; i++)
             {
-                elemental += $"{data.elementalAttackSources[i].attackType?.name} ";
+                var source = data.elementalAttackSources[i];
+                elemental += $"{source.attackType?.name} ({source.baseDamage}) ";
             }
         }
         elemental = elemental.Replace(" Attack", string.Empty).Replace("Damage", string.Empty);
