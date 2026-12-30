@@ -196,8 +196,8 @@ internal class InfoModule(InfoDisplaySettings settings)
             Size = new Vector2(400, 200),
             Pivot = new Vector2(0, 1),
             Position = new Vector2(20, -235),
-            XRange = Vector2.zero,
-            YRange = Vector2.one,
+            AnchorX = Vector2.zero,
+            AnchorY = Vector2.one,
         }).AddText(new TextCreationOptions()
         {
             Alignment = TextAlignmentOptions.TopLeft,
@@ -210,7 +210,7 @@ internal class InfoModule(InfoDisplaySettings settings)
 
     private string RoundToPrecision(float num)
     {
-        int precision = System.Math.Max(_settings.Precision, 1);
+        int precision = Math.Max(_settings.Precision, 1);
         return num.ToString("F" + precision);
     }
 }
