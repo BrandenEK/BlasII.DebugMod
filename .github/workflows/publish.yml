@@ -1,6 +1,6 @@
 
-# Blasphemous mod publisher v1.0.0
-name: Build
+# Blasphemous mod publisher v1.1.1
+name: Publish
 
 on:
   push:
@@ -8,9 +8,10 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
 
     steps:
@@ -26,6 +27,7 @@ jobs:
       run: |
         dotnet restore
         dotnet build --configuration Release --no-restore
+        dotnet test --configuration Release --no-build
 
     - name: Export Settings
       run: |
@@ -56,5 +58,11 @@ jobs:
         asset_name: ${{ env.MOD_NAME }}.zip
         asset_content_type: application/zip
 
+    - name: Login Nuget
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ secrets.NUGET_USERNAME }}
+
     - name: Upload Nuget
-      run: dotnet nuget push **\*.nupkg -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json
+      run: dotnet nuget push **\*.nupkg -k ${{ steps.login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json
